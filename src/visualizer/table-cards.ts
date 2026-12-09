@@ -100,7 +100,7 @@ export interface TableCards {
   // if none is.
   whenSwapsDone(done: () => void): void;
   // Whether a card just played is showcased before it settles (on unless
-  // turned off; off in Roles mode, modes/roles/plain-card-play.ts).
+  // turned off; only Sabotage keeps it on, played-card-showcase.ts).
   setShowcase(on: boolean): void;
   positionOf(key: string): THREE.Vector3 | null;
   startDrag(key: string): void;

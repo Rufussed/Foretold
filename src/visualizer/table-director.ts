@@ -2,7 +2,7 @@ import type { PublicWizardGameState } from "../../backend/src/game/wizard/models
 import { isBotName } from "../../backend/src/game/wizard/models/bot";
 import { OPPONENT_PLAYS, PLAYED_CARDS, TRICK_REWARD } from "./config";
 import { paced } from "./pace";
-import { showcasesPlays } from "../modes/roles/plain-card-play";
+import { showcasesPlays } from "./played-card-showcase";
 import {
   onlyHandsChanged,
   onlyThiefTargetChanged,
@@ -196,7 +196,7 @@ export function createTableDirector(options: TableDirectorOptions): TableDirecto
       // The last card lands and the finished trick stays a moment.
       // The last card lands, is showcased, then settles into the arrangement,
       // which then stays winnerHoldSeconds before the trick is gathered.
-      // Roles mode has no showcase (modes/roles/plain-card-play.ts).
+      // Only Sabotage has the showcase (played-card-showcase.ts).
       const showcaseSeconds = showcasesPlays(next)
         ? PLAYED_CARDS.showcaseHoldSeconds + PLAYED_CARDS.showcaseSettleSeconds
         : 0;
