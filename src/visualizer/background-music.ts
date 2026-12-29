@@ -32,11 +32,12 @@ const saveMuted = (muted: boolean): void => {
   }
 };
 
-const readSource = (): MusicSource => {
+const readSource = (fallback: MusicSource): MusicSource => {
   try {
-    return localStorage.getItem(SOURCE_KEY) === "tracks" ? "tracks" : "stream";
+    const saved = localStorage.getItem(SOURCE_KEY);
+    return saved === "tracks" || saved === "stream" ? saved : fallback;
   } catch {
-    return "stream";
+    return fallback;
   }
 };
 
@@ -66,13 +67,17 @@ const saveTrackIndex = (index: number): void => {
 };
 
 // With `tracksOnly` the live stream never plays; the source the player chose
-// for the other modes stays saved as it was.
-export function createBackgroundMusic({ tracksOnly = false } = {}): BackgroundMusic {
+// for the other modes stays saved as it was. `defaultSource` is what plays until
+// the player has chosen one.
+export function createBackgroundMusic({
+  tracksOnly = false,
+  defaultSource = "tracks",
+}: { tracksOnly?: boolean; defaultSource?: MusicSource } = {}): BackgroundMusic {
   const canStream = !tracksOnly && MUSIC.streams.length > 0;
   let currentIndex = readTrackIndex();
   let disposed = false;
   let muted = readMuted();
-  let source = readSource();
+  let source = readSource(defaultSource);
   if (!canStream) {
     source = "tracks";
   }

@@ -295,7 +295,11 @@ export async function renderVisualizerPage(
 
   // The music plays while this view is open, with a mute button over the score
   // panel's corner. Roles mode only: just the stored tracks, never the live stream.
-  music = createBackgroundMusic({ tracksOnly: latestState?.options?.mode === "roles" });
+  // Sabotage only: starts on the live stream; Classic starts on the tracks.
+  music = createBackgroundMusic({
+    tracksOnly: latestState?.options?.mode === "roles",
+    defaultSource: latestState?.options?.mode === "sabotage" ? "stream" : "tracks",
+  });
   musicToggle = createMusicToggle(musicSlot, music);
 
   const live = latestState !== null && localUsername !== null;
