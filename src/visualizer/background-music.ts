@@ -3,6 +3,8 @@ import { MUSIC } from "./config";
 export interface BackgroundMusic {
   readonly muted: boolean;
   readonly source: MusicSource;
+  /** False when only the stored tracks may play, so there is no source to choose. */
+  readonly canStream: boolean;
   setMuted(muted: boolean): void;
   setSource(source: MusicSource): void;
   dispose(): void;
@@ -63,18 +65,21 @@ const saveTrackIndex = (index: number): void => {
   }
 };
 
-export function createBackgroundMusic(): BackgroundMusic {
+// With `tracksOnly` the live stream never plays; the source the player chose
+// for the other modes stays saved as it was.
+export function createBackgroundMusic({ tracksOnly = false } = {}): BackgroundMusic {
+  const canStream = !tracksOnly && MUSIC.streams.length > 0;
   let currentIndex = readTrackIndex();
   let disposed = false;
   let muted = readMuted();
   let source = readSource();
-  if (source === "stream" && MUSIC.streams.length === 0) {
+  if (!canStream) {
     source = "tracks";
   }
   const silenced = (): boolean => muted;
 
   let streamIndex = 0;
-  let streaming = source === "stream" && MUSIC.streams.length > 0;
+  let streaming = source === "stream";
 
   // No source yet: a muted visit never connects to the stream, whose
   // connection would otherwise open with the page. start() gives it one.
@@ -210,6 +215,8 @@ export function createBackgroundMusic(): BackgroundMusic {
   start();
 
   return {
+    canStream,
+
     get muted() {
       return muted;
     },
@@ -225,11 +232,11 @@ export function createBackgroundMusic(): BackgroundMusic {
     },
 
     setSource(next: MusicSource): void {
-      if (disposed || source === next) return;
+      if (disposed || source === next || !canStream) return;
       source = next;
       saveSource(next);
       streamIndex = 0;
-      streaming = source === "stream" && MUSIC.streams.length > 0;
+      streaming = source === "stream";
       needsFade = true;
       stopFade();
       audio.pause();

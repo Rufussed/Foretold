@@ -20,7 +20,7 @@ export function createMusicToggle(root: HTMLElement, music: BackgroundMusic): Mu
     <option value="tracks">${t("game.musicTracks")}</option>
   `;
   source.value = music.source;
-  source.disabled = MUSIC.streams.length === 0;
+  source.disabled = !music.canStream;
 
   const button = document.createElement("button");
   button.type = "button";
@@ -34,7 +34,7 @@ export function createMusicToggle(root: HTMLElement, music: BackgroundMusic): Mu
     button.setAttribute("aria-label", label);
     button.setAttribute("aria-pressed", String(music.muted));
     source.title =
-      music.source === "stream" && MUSIC.streams.length
+      music.source === "stream"
         ? MUSIC.streamCredit
         : t("game.musicTracksTitle");
   };

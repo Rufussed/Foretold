@@ -217,15 +217,15 @@ export async function renderVisualizerPage(
     </main>
   `;
 
-  // The ambient track loops while this view is open, with a mute button over
-  // the score panel's corner.
   const pageEl = container.querySelector<HTMLElement>(".visualizer-page");
+  // Keeps the music buttons first in the toolbar; filled once the mode is known.
+  const musicSlot = document.createElement("div");
+  musicSlot.style.display = "contents";
   if (pageEl) {
-    music = createBackgroundMusic();
     const toolbar = document.createElement("div");
     toolbar.className = "hud-toolbar";
     pageEl.append(toolbar);
-    musicToggle = createMusicToggle(toolbar, music);
+    toolbar.append(musicSlot);
     effectsToggle = createEffectsToggle(toolbar);
     installToggle = createInstallToggle(toolbar, pageEl);
     // The page itself, not the canvas: the HUD, the prompts and the emotes
@@ -292,6 +292,11 @@ export async function renderVisualizerPage(
   if (destroyed) {
     return;
   }
+
+  // The music plays while this view is open, with a mute button over the score
+  // panel's corner. Roles mode only: just the stored tracks, never the live stream.
+  music = createBackgroundMusic({ tracksOnly: latestState?.options?.mode === "roles" });
+  musicToggle = createMusicToggle(musicSlot, music);
 
   const live = latestState !== null && localUsername !== null;
 
